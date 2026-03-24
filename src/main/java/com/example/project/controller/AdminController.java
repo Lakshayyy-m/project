@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import com.example.project.PageResult;
 import com.example.project.entity.OrderEntity;
 import com.example.project.entity.OrderItemEntity;
 import com.example.project.entity.OrderStatus;
@@ -119,13 +120,11 @@ public class AdminController {
     public String allOrders(@RequestParam(defaultValue = "0") int page,
                             @RequestParam(defaultValue = "5") int size,
                             Model model) {
-        List<OrderEntity> orders = orderService.findAllPaged(page, size);
-        long totalItems = orderService.countAll();
-        int totalPages = (int) Math.ceil((double) totalItems / size);
+        PageResult<OrderEntity> result = orderService.findAllPaged(page, size);
 
-        model.addAttribute("orders", orders);
-        model.addAttribute("currentPage", page);
-        model.addAttribute("totalPages", totalPages);
+        model.addAttribute("orders", result.getItems());
+        model.addAttribute("currentPage", result.getCurrentPage());
+        model.addAttribute("totalPages", result.getTotalPages());
         model.addAttribute("size", size);
         model.addAttribute("statuses", OrderStatus.values());
 

@@ -59,7 +59,7 @@
 
         <!-- Pagination -->
         <div class="flex items-center gap-2 mt-4" th:if="${totalPages > 0}">
-            <span class="text-sm text-gray-600">Page <span th:text="${currentPage + 1}"></span> of <span th:text="${totalPages}"></span></span>
+            <span class="text-sm text-gray-600">Page <span th:text="${currentPage}"></span> of <span th:text="${totalPages - 1}"></span></span>
             <a th:if="${currentPage > 0}"
                th:href="@{/orders(page=${currentPage - 1}, size=${size})}"
                class="px-3 py-1 bg-white border rounded hover:bg-gray-50">&laquo; Prev</a>

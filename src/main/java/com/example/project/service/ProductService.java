@@ -5,6 +5,7 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 
+import com.example.project.PageResult;
 import com.example.project.entity.CategoryEntity;
 import com.example.project.entity.ProductEntity;
 import com.example.project.repository.CategoryRepository;
@@ -26,8 +27,11 @@ public class ProductService {
         return productRepository.findFiltered(name, categoryId, inStock, sortBy, sortDir, page, size);
     }
 
-    public long countFiltered(String name, Long categoryId, Boolean inStock) {
-        return productRepository.countFiltered(name, categoryId, inStock);
+    public PageResult<ProductEntity> findFilteredPaged(String name, Long categoryId, Boolean inStock,
+                                                       String sortBy, String sortDir, int page, int size) {
+        List<ProductEntity> items = productRepository.findFiltered(name, categoryId, inStock, sortBy, sortDir, page, size);
+        long totalItems = productRepository.countFiltered(name, categoryId, inStock);
+        return new PageResult<>(items, totalItems, page, size);
     }
 
     public ProductEntity findById(Long id) {

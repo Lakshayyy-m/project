@@ -1,13 +1,12 @@
 package com.example.project.controller;
 
-import java.util.List;
-
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import com.example.project.PageResult;
 import com.example.project.entity.ProductEntity;
 import com.example.project.service.CategoryService;
 import com.example.project.service.ProductService;
@@ -32,13 +31,11 @@ public class CatalogController {
                           @RequestParam(required = false) Long categoryId,
                           @RequestParam(required = false) Boolean inStock,
                           Model model) {
-        List<ProductEntity> products = productService.findFiltered(name, categoryId, inStock, sortBy, sortDir, page, size);
-        long totalItems = productService.countFiltered(name, categoryId, inStock);
-        int totalPages = (int) Math.ceil((double) totalItems / size);
+        PageResult<ProductEntity> result = productService.findFilteredPaged(name, categoryId, inStock, sortBy, sortDir, page, size);
 
-        model.addAttribute("products", products);
-        model.addAttribute("currentPage", page);
-        model.addAttribute("totalPages", totalPages);
+        model.addAttribute("products", result.getItems());
+        model.addAttribute("currentPage", result.getCurrentPage());
+        model.addAttribute("totalPages", result.getTotalPages());
         model.addAttribute("size", size);
         model.addAttribute("sortBy", sortBy);
         model.addAttribute("sortDir", sortDir);

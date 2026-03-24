@@ -1,7 +1,6 @@
 package com.example.project.controller;
 
 import java.security.Principal;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -13,6 +12,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import com.example.project.PageResult;
 import com.example.project.entity.OrderEntity;
 import com.example.project.entity.OrderItemEntity;
 import com.example.project.entity.ProductEntity;
@@ -20,8 +20,6 @@ import com.example.project.entity.UserEntity;
 import com.example.project.service.OrderService;
 import com.example.project.service.ProductService;
 import com.example.project.service.UserService;
-
-import jakarta.servlet.http.HttpServletResponse;
 
 @Controller
 public class OrderController {
@@ -49,22 +47,8 @@ public class OrderController {
                              RedirectAttributes redirectAttributes) {
         UserEntity customer = userService.findByEmail(principal.getName());
 
-        Map<Long, Integer> quantities = new HashMap<>();
-        for (Map.Entry<String, String> entry : allParams.entrySet()) {
-            if (entry.getKey().startsWith("qty_")) {
-                try {
-                    long productId = Long.parseLong(entry.getKey().substring(4));
-                    int qty = Integer.parseInt(entry.getValue());
-                    if (qty > 0) {
-                        quantities.put(productId, qty);
-                    }
-                } catch (NumberFormatException ignored) {
-                }
-            }
-        }
-
         try {
-            OrderEntity order = orderService.placeOrder(customer, quantities);
+            OrderEntity order = orderService.placeOrderFromParams(customer, allParams);
             redirectAttributes.addFlashAttribute("success",
                     "Order placed! Order ID: " + order.getId() + ", Total: $" + order.getTotal());
             return "redirect:/orders";
@@ -80,13 +64,11 @@ public class OrderController {
                            Principal principal,
                            Model model) {
         UserEntity customer = userService.findByEmail(principal.getName());
-        List<OrderEntity> orders = orderService.findByCustomer(customer.getId(), page, size);
-        long totalItems = orderService.countByCustomer(customer.getId());
-        int totalPages = (int) Math.ceil((double) totalItems / size);
+        PageResult<OrderEntity> result = orderService.findByCustomer(customer.getId(), page, size);
 
-        model.addAttribute("orders", orders);
-        model.addAttribute("currentPage", page);
-        model.addAttribute("totalPages", totalPages);
+        model.addAttribute("orders", result.getItems());
+        model.addAttribute("currentPage", result.getCurrentPage());
+        model.addAttribute("totalPages", result.getTotalPages());
         model.addAttribute("size", size);
 
         return "orders";
@@ -94,20 +76,13 @@ public class OrderController {
 
     @GetMapping("/orders/{id}")
     public String orderDetails(@PathVariable Long id, Principal principal, Model model,
-                               RedirectAttributes redirectAttributes, HttpServletResponse response) {
+                               RedirectAttributes redirectAttributes) {
         UserEntity customer = userService.findByEmail(principal.getName());
-        OrderEntity order = orderService.findById(id);
+        OrderEntity order = orderService.findByIdForUser(id, customer);
 
         if (order == null) {
             redirectAttributes.addFlashAttribute("error", "Order not found");
             return "redirect:/orders";
-        }
-
-        // Customers can only see their own orders
-        if (customer.getRole() == com.example.project.entity.Role.CUSTOMER
-                && !order.getCustomer().getId().equals(customer.getId())) {
-            response.setStatus(HttpServletResponse.SC_FORBIDDEN);
-            return "forbidden";
         }
 
         List<OrderItemEntity> items = orderService.findItemsByOrderId(id);
