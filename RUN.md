@@ -26,6 +26,15 @@ Update these values to match your local MariaDB setup before running.
 
 ## Starting the Application
 
+### Prerequisites
+Ensure you have **Node.js** installed for Tailwind CSS to be installed correctly.
+
+### Starting the Application
+
+```bash
+./mvnw spring-boot:run
+```
+
 ```bash
 ./mvnw spring-boot:run
 ```
