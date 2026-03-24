@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <title th:text="'Order #' + ${order.id}">Order Details</title>
+    <meta charset="UTF-8" />
+    <link th:href="@{/main.css}" rel="stylesheet" />
+</head>
+<body class="bg-gray-100 min-h-screen">
+    <nav class="bg-white shadow px-6 py-3 flex items-center justify-between">
+        <a th:href="@{/catalog}" class="text-xl font-bold">Campus Store</a>
+        <div class="flex items-center gap-4">
+            <a th:href="@{/catalog}" class="hover:underline">Catalog</a>
+            <a sec:authorize="hasRole('CUSTOMER')" th:href="@{/order/create}" class="hover:underline">New Order</a>
+            <a sec:authorize="hasRole('CUSTOMER')" th:href="@{/orders}" class="hover:underline">My Orders</a>
+            <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin}" class="hover:underline text-red-600">Admin</a>
+            <form th:action="@{/logout}" method="post" class="inline">
+                <button type="submit" class="text-gray-600 hover:underline">Logout</button>
+            </form>
+        </div>
+    </nav>
+
+    <div class="max-w-4xl mx-auto p-6">
+        <a sec:authorize="hasRole('CUSTOMER')" th:href="@{/orders}" class="text-blue-600 hover:underline">&laquo; Back to my orders</a>
+        <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/orders}" class="text-blue-600 hover:underline">&laquo; Back to all orders</a>
+
+        <div class="bg-white rounded shadow p-6 mt-4">
+            <h1 class="text-2xl font-bold mb-2">Order #<span th:text="${order.id}"></span></h1>
+            <div class="flex gap-6 text-gray-600 mb-4">
+                <span>Date: <span th:text="${#temporals.format(order.createdAt, 'yyyy-MM-dd HH:mm')}"></span></span>
+                <span>Status:
+                    <span class="px-2 py-1 rounded text-sm"
+                          th:classappend="${order.status.name() == 'NEW'} ? 'bg-blue-100 text-blue-700' : (${order.status.name() == 'FULFILLED'} ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700')"
+                          th:text="${order.status}"></span>
+                </span>
+                <span class="font-semibold">Total: $<span th:text="${order.total}"></span></span>
+            </div>
+
+            <table class="w-full text-left">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-4 py-3 text-sm font-medium">Product</th>
+                        <th class="px-4 py-3 text-sm font-medium">Unit Price</th>
+                        <th class="px-4 py-3 text-sm font-medium">Qty</th>
+                        <th class="px-4 py-3 text-sm font-medium">Subtotal</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="item : ${items}" class="border-t">
+                        <td class="px-4 py-3" th:text="${item.product.name}"></td>
+                        <td class="px-4 py-3">$<span th:text="${item.unitPrice}"></span></td>
+                        <td class="px-4 py-3" th:text="${item.qty}"></td>
+                        <td class="px-4 py-3">$<span th:text="${item.subtotal}"></span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html>

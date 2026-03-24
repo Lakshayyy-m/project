@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <title>Create Order</title>
+    <meta charset="UTF-8" />
+    <link th:href="@{/main.css}" rel="stylesheet" />
+</head>
+<body class="bg-gray-100 min-h-screen">
+    <nav class="bg-white shadow px-6 py-3 flex items-center justify-between">
+        <a th:href="@{/catalog}" class="text-xl font-bold">Campus Store</a>
+        <div class="flex items-center gap-4">
+            <a th:href="@{/catalog}" class="hover:underline">Catalog</a>
+            <a th:href="@{/order/create}" class="hover:underline font-semibold">New Order</a>
+            <a th:href="@{/orders}" class="hover:underline">My Orders</a>
+            <form th:action="@{/logout}" method="post" class="inline">
+                <button type="submit" class="text-gray-600 hover:underline">Logout</button>
+            </form>
+        </div>
+    </nav>
+
+    <div class="max-w-4xl mx-auto p-6">
+        <h1 class="text-2xl font-bold mb-4">Create Order</h1>
+
+        <div th:if="${error}" class="bg-red-100 text-red-700 p-3 rounded mb-4" th:text="${error}"></div>
+
+        <p class="text-sm text-gray-600 mb-4">Enter quantities for the products you want to order. Leave at 0 to skip.</p>
+
+        <form th:action="@{/order/create}" method="post">
+            <div class="bg-white rounded shadow overflow-hidden">
+                <table class="w-full text-left">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-4 py-3 text-sm font-medium">Product</th>
+                            <th class="px-4 py-3 text-sm font-medium">Category</th>
+                            <th class="px-4 py-3 text-sm font-medium">Price</th>
+                            <th class="px-4 py-3 text-sm font-medium">Available</th>
+                            <th class="px-4 py-3 text-sm font-medium">Qty</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="p : ${products}" class="border-t">
+                            <td class="px-4 py-3" th:text="${p.name}"></td>
+                            <td class="px-4 py-3" th:text="${p.category.name}"></td>
+                            <td class="px-4 py-3">$<span th:text="${p.price}"></span></td>
+                            <td class="px-4 py-3" th:text="${p.stockQty}"></td>
+                            <td class="px-4 py-3">
+                                <input type="number" th:name="'qty_' + ${p.id}" value="0" min="0"
+                                       th:max="${p.stockQty}"
+                                       class="w-20 border border-gray-300 rounded px-2 py-1" />
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <button type="submit" class="mt-4 bg-green-600 text-white px-6 py-2 rounded hover:bg-green-700">
+                Place Order
+            </button>
+        </form>
+    </div>
+</body>
+</html>

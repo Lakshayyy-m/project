@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Admin Dashboard</title>
+    <meta charset="UTF-8" />
+    <link th:href="@{/main.css}" rel="stylesheet" />
+</head>
+<body class="bg-gray-100 min-h-screen">
+    <nav class="bg-white shadow px-6 py-3 flex items-center justify-between">
+        <a th:href="@{/catalog}" class="text-xl font-bold">Campus Store</a>
+        <div class="flex items-center gap-4">
+            <a th:href="@{/catalog}" class="hover:underline">Catalog</a>
+            <a th:href="@{/admin}" class="hover:underline text-red-600 font-semibold">Admin</a>
+            <a th:href="@{/admin/orders}" class="hover:underline text-red-600">Orders</a>
+            <form th:action="@{/logout}" method="post" class="inline">
+                <button type="submit" class="text-gray-600 hover:underline">Logout</button>
+            </form>
+        </div>
+    </nav>
+
+    <div class="max-w-6xl mx-auto p-6">
+        <h1 class="text-2xl font-bold mb-6">Admin Dashboard</h1>
+
+        <div th:if="${success}" class="bg-green-100 text-green-700 p-3 rounded mb-4" th:text="${success}"></div>
+        <div th:if="${error}" class="bg-red-100 text-red-700 p-3 rounded mb-4" th:text="${error}"></div>
+
+        <!-- Category Management -->
+        <div class="bg-white rounded shadow p-6 mb-6">
+            <h2 class="text-xl font-semibold mb-4">Categories</h2>
+            <div class="flex flex-wrap gap-2 mb-4">
+                <span th:each="cat : ${categories}"
+                      class="bg-gray-200 text-gray-700 px-3 py-1 rounded text-sm" th:text="${cat.name}"></span>
+                <span th:if="${#lists.isEmpty(categories)}" class="text-gray-500 text-sm">No categories yet</span>
+            </div>
+            <form th:action="@{/admin/categories}" method="post" class="flex gap-2 items-end">
+                <div>
+                    <label class="block text-sm font-medium mb-1">New category name</label>
+                    <input type="text" name="name" required class="border border-gray-300 rounded px-3 py-2" />
+                </div>
+                <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">
+                    Add Category
+                </button>
+            </form>
+        </div>
+
+        <!-- Product Management -->
+        <div class="bg-white rounded shadow p-6 mb-6">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-xl font-semibold">Products</h2>
+                <a th:href="@{/admin/products/create}" class="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700">
+                    + New Product
+                </a>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-4 py-3 text-sm font-medium">ID</th>
+                            <th class="px-4 py-3 text-sm font-medium">Name</th>
+                            <th class="px-4 py-3 text-sm font-medium">Category</th>
+                            <th class="px-4 py-3 text-sm font-medium">Price</th>
+                            <th class="px-4 py-3 text-sm font-medium">Stock</th>
+                            <th class="px-4 py-3 text-sm font-medium">Active</th>
+                            <th class="px-4 py-3 text-sm font-medium">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="p : ${products}" class="border-t">
+                            <td class="px-4 py-3" th:text="${p.id}"></td>
+                            <td class="px-4 py-3" th:text="${p.name}"></td>
+                            <td class="px-4 py-3" th:text="${p.category.name}"></td>
+                            <td class="px-4 py-3">$<span th:text="${p.price}"></span></td>
+                            <td class="px-4 py-3" th:text="${p.stockQty}"></td>
+                            <td class="px-4 py-3">
+                                <span th:if="${p.active}" class="text-green-600">Yes</span>
+                                <span th:unless="${p.active}" class="text-red-600">No</span>
+                            </td>
+                            <td class="px-4 py-3 flex gap-2 items-center justify-center">
+                                <a th:href="@{/admin/products/{id}/edit(id=${p.id})}"
+                                   class="text-blue-600 hover:underline text-sm">Edit</a>
+                                <form th:if="${p.active}" th:action="@{/admin/products/{id}/deactivate(id=${p.id})}" method="post" class="inline">
+                                    <button type="submit" class="text-red-600 hover:underline text-sm"
+                                            onclick="return confirm('Deactivate this product?')">Deactivate</button>
+                                </form>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Quick link to order management -->
+        <div class="bg-white rounded shadow p-6">
+            <h2 class="text-xl font-semibold mb-2">Orders</h2>
+            <a th:href="@{/admin/orders}" class="text-blue-600 hover:underline">View &amp; manage all orders &rarr;</a>
+        </div>
+    </div>
+</body>
+</html>

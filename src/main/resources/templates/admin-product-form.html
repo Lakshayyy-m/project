@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title th:text="${product != null} ? 'Edit Product' : 'Create Product'">Product Form</title>
+    <meta charset="UTF-8" />
+    <link th:href="@{/main.css}" rel="stylesheet" />
+</head>
+<body class="bg-gray-100 min-h-screen">
+    <nav class="bg-white shadow px-6 py-3 flex items-center justify-between">
+        <a th:href="@{/catalog}" class="text-xl font-bold">Campus Store</a>
+        <div class="flex items-center gap-4">
+            <a th:href="@{/admin}" class="hover:underline text-red-600">Admin</a>
+            <form th:action="@{/logout}" method="post" class="inline">
+                <button type="submit" class="text-gray-600 hover:underline">Logout</button>
+            </form>
+        </div>
+    </nav>
+
+    <div class="max-w-lg mx-auto p-6">
+        <a th:href="@{/admin}" class="text-blue-600 hover:underline">&laquo; Back to dashboard</a>
+
+        <div class="bg-white rounded shadow p-6 mt-4">
+            <h1 class="text-2xl font-bold mb-4" th:text="${product != null} ? 'Edit Product' : 'Create Product'"></h1>
+
+            <form th:action="${product != null} ? @{/admin/products/{id}/edit(id=${product.id})} : @{/admin/products/create}"
+                  method="post" class="flex flex-col gap-4">
+                <div>
+                    <label class="block text-sm font-medium mb-1">Name</label>
+                    <input type="text" name="name" required
+                           th:value="${product != null} ? ${product.name} : ''"
+                           class="w-full border border-gray-300 rounded px-3 py-2" />
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1">Description</label>
+                    <textarea name="description" rows="3"
+                              class="w-full border border-gray-300 rounded px-3 py-2"
+                              th:text="${product != null} ? ${product.description} : ''"></textarea>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1">Price</label>
+                    <input type="number" name="price" step="0.01" min="0" required
+                           th:value="${product != null} ? ${product.price} : ''"
+                           class="w-full border border-gray-300 rounded px-3 py-2" />
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1">Stock Qty</label>
+                    <input type="number" name="stockQty" min="0" required
+                           th:value="${product != null} ? ${product.stockQty} : ''"
+                           class="w-full border border-gray-300 rounded px-3 py-2" />
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1">Category</label>
+                    <select name="categoryId" required class="w-full border border-gray-300 rounded px-3 py-2">
+                        <option value="">-- Select --</option>
+                        <option th:each="cat : ${categories}" th:value="${cat.id}" th:text="${cat.name}"
+                                th:selected="${product != null and product.category.id == cat.id}"></option>
+                    </select>
+                </div>
+                <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">
+                    <span th:text="${product != null} ? 'Save Changes' : 'Create Product'"></span>
+                </button>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

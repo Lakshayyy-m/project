@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <title>Catalog</title>
+    <meta charset="UTF-8" />
+    <link th:href="@{/main.css}" rel="stylesheet" />
+</head>
+<body class="bg-gray-100 min-h-screen">
+    <!-- Navigation -->
+    <nav class="bg-white shadow px-6 py-3 flex items-center justify-between">
+        <a th:href="@{/catalog}" class="text-xl font-bold">Campus Store</a>
+        <div class="flex items-center gap-4">
+            <a th:href="@{/catalog}" class="hover:underline">Catalog</a>
+            <a sec:authorize="hasRole('CUSTOMER')" th:href="@{/order/create}" class="hover:underline">New Order</a>
+            <a sec:authorize="hasRole('CUSTOMER')" th:href="@{/orders}" class="hover:underline">My Orders</a>
+            <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin}" class="hover:underline text-red-600">Admin</a>
+            <form th:action="@{/logout}" method="post" class="inline">
+                <button type="submit" class="text-gray-600 hover:underline">Logout</button>
+            </form>
+        </div>
+    </nav>
+
+    <div class="max-w-6xl mx-auto p-6">
+        <h1 class="text-2xl font-bold mb-4">Product Catalog</h1>
+
+        <!-- Filter / Sort Form -->
+        <form th:action="@{/catalog}" method="get" class="bg-white p-4 rounded shadow mb-6 flex flex-wrap gap-4 items-end">
+            <div>
+                <label class="block text-sm font-medium mb-1">Search by name</label>
+                <input type="text" name="name" th:value="${name}"
+                       class="border border-gray-300 rounded px-3 py-2" placeholder="Product name..." />
+            </div>
+            <div>
+                <label class="block text-sm font-medium mb-1">Category</label>
+                <select name="categoryId" class="border border-gray-300 rounded px-3 py-2">
+                    <option value="">All</option>
+                    <option th:each="cat : ${categories}" th:value="${cat.id}" th:text="${cat.name}"
+                            th:selected="${categoryId != null and categoryId == cat.id}"></option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-sm font-medium mb-1">In Stock</label>
+                <select name="inStock" class="border border-gray-300 rounded px-3 py-2">
+                    <option value="">Any</option>
+                    <option value="true" th:selected="${inStock != null and inStock}">In Stock</option>
+                    <option value="false" th:selected="${inStock != null and !inStock}">Out of Stock</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-sm font-medium mb-1">Sort by</label>
+                <select name="sortBy" class="border border-gray-300 rounded px-3 py-2">
+                    <option value="name" th:selected="${sortBy == 'name'}">Name</option>
+                    <option value="price" th:selected="${sortBy == 'price'}">Price</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-sm font-medium mb-1">Direction</label>
+                <select name="sortDir" class="border border-gray-300 rounded px-3 py-2">
+                    <option value="asc" th:selected="${sortDir == 'asc'}">Ascending</option>
+                    <option value="desc" th:selected="${sortDir == 'desc'}">Descending</option>
+                </select>
+            </div>
+            <input type="hidden" name="size" th:value="${size}" />
+            <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">Filter</button>
+            <a th:href="@{/catalog}" class="text-gray-500 hover:underline py-2">Clear</a>
+        </form>
+
+        <!-- Product Table -->
+        <div th:if="${#lists.isEmpty(products)}" class="bg-yellow-100 text-yellow-700 p-4 rounded mb-4">
+            No results on this page.
+        </div>
+
+        <div th:unless="${#lists.isEmpty(products)}" class="bg-white rounded shadow overflow-hidden">
+            <table class="w-full text-left">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-4 py-3 text-sm font-medium">Name</th>
+                        <th class="px-4 py-3 text-sm font-medium">Category</th>
+                        <th class="px-4 py-3 text-sm font-medium">Price</th>
+                        <th class="px-4 py-3 text-sm font-medium">Stock</th>
+                        <th class="px-4 py-3 text-sm font-medium"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="p : ${products}" class="border-t">
+                        <td class="px-4 py-3" th:text="${p.name}"></td>
+                        <td class="px-4 py-3" th:text="${p.category.name}"></td>
+                        <td class="px-4 py-3">$<span th:text="${p.price}"></span></td>
+                        <td class="px-4 py-3">
+                            <span th:if="${p.stockQty > 0}" th:text="${p.stockQty}" class="text-green-600"></span>
+                            <span th:if="${p.stockQty == 0}" class="text-red-600">Out of stock</span>
+                        </td>
+                        <td class="px-4 py-3">
+                            <a th:href="@{/product/{id}(id=${p.id})}" class="text-blue-600 hover:underline">Details</a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        <div class="flex items-center gap-2 mt-4" th:if="${totalPages > 0}">
+            <span class="text-sm text-gray-600">Page <span th:text="${currentPage + 1}"></span> of <span th:text="${totalPages}"></span></span>
+            <a th:if="${currentPage > 0}"
+               th:href="@{/catalog(page=${currentPage - 1}, size=${size}, sortBy=${sortBy}, sortDir=${sortDir}, name=${name}, categoryId=${categoryId}, inStock=${inStock})}"
+               class="px-3 py-1 bg-white border rounded hover:bg-gray-50">&laquo; Prev</a>
+            <a th:if="${currentPage < totalPages - 1}"
+               th:href="@{/catalog(page=${currentPage + 1}, size=${size}, sortBy=${sortBy}, sortDir=${sortDir}, name=${name}, categoryId=${categoryId}, inStock=${inStock})}"
+               class="px-3 py-1 bg-white border rounded hover:bg-gray-50">Next &raquo;</a>
+        </div>
+    </div>
+</body>
+</html>
